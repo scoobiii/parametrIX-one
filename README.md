@@ -217,6 +217,70 @@ artefatos, limitações e histórico de commits — está em
 - **Backend (`server.ts`, porta `3000`)**: Express + WebSocket (`/ws`) + Vite middleware, `node:sqlite` (`ParametrixSqliteStore`), `occt-import-js` (OpenCASCADE WASM), `cfb` + `zlib` (OLE2 `.ipt`), `@google/genai` + hub multi-agente (`/api/agent/multi-chat`), telemetria OS (`/api/system/resources`), despacho remoto (`/api/remote-machine/dispatch`), ledger VUC (`/api/vuc/verify`), Onboarding & MCP JSON-RPC (`/llms.txt`, `/api/agent/onboarding`, `/api/cad/llm-briefing`, `/api/mcp`), rotas estáticas `/gitpage` e `/docs`.
 - **Banco & Autenticação**: Modo proprietário local SQLite + login offline (`Google`, `Microsoft`, `Oracle`, `Zoho`, `Apple`, e-mail genérico) e integração opcional Firebase Authentication / Cloud Firestore com isolamento por `uid`.
 
+## Onboarding por perfil
+
+O projeto oferece três caminhos de entrada. Todos começam com `npm ci`, usam Node `24.12.0` (veja `.nvmrc`) e podem ser verificados sem alterar o código com `npm run onboard`.
+
+### Usuário
+
+Para usar a aplicação localmente, execute:
+
+```bash
+npm ci
+npm run onboard:user
+npm run dev
+```
+
+Abra `http://localhost:3000`. O painel **Motor & Chaves** permite escolher o Harness local e, opcionalmente, provedores externos. O caminho padrão não exige API key; os comandos determinísticos do SimpleTool são selados com VUC.
+
+### DevOps
+
+O pacote npm identifica automaticamente `linux-arm64`, `linux-x64`, `darwin-arm64`, `darwin-x64`, `win32-arm64` e `win32-x64`. Desktop x64 e VM x64 usam o mesmo perfil `x64`; a diferença de virtualização é reportada, mas não exige um caminho de dependência separado. O runtime nativo local do Qwen usa `llama.cpp` ARM64/x64 e o modelo `Qwen2.5-0.5B-Instruct-GGUF` em quantização `Q4_K_M`.
+
+Para usar o instalador a partir do checkout ou do pacote npm:
+
+```bash
+npm run env:profile
+npm run setup
+npm run setup:qwen
+npm run onboard:devops
+npm run llm:status
+```
+
+O mesmo fluxo via pacote publicado é:
+
+```bash
+npm install -g @scoobiii/parametrix
+parametrix profile
+parametrix setup --qwen --root /caminho/do/projeto
+parametrix onboard devops
+```
+
+O instalador usa `npm ci` quando encontra `package-lock.json`, grava o binário em `models/llama-bin/` e os pesos em `models/qwen/`; os pesos GGUF e os binários são ignorados pelo Git. A seleção Qwen é automática: 7B em máquinas com pelo menos 32 GB de RAM ou com pelo menos 16 GB e acelerador, 3B com pelo menos 8 GB, 1.5B com pelo menos 6 GB e 0.5B como fallback. Use `PARAMETRIX_QWEN_TIER=0.5b|1.5b|3b|7b` para fixar uma escolha. O perfil detecta GPU, NPU, TPU, HVM2 declarado por `PARAMETRIX_HVM2=1` e CPU multithread, nessa ordem; o runner aplica offload GPU quando suportado e limita threads automaticamente para evitar saturação.
+
+O Qwen nativo é instalado automaticamente apenas em Linux ARM64/x64, onde o `llama.cpp` distribuído pelo projeto é compatível. Em macOS/Windows ARM64/x64, o perfil é reconhecido e o pacote orienta o uso de um endpoint OpenAI-compatible local, sem baixar um binário Linux incompatível. O endpoint de status é `GET /api/local-llm/status`, a inferência nativa é `POST /api/local-llm/infer` e o Harness encaminha automaticamente para `llama.cpp` quando `ready: true`. Para produção, use `docker compose up --build`; os volumes `parametrix_data`, `parametrix_proof` e `parametrix_models` preservam o estado.
+
+### Agente
+
+Agentes devem descobrir a capacidade antes de executar ferramentas:
+
+```text
+GET /llms.txt
+GET /api/agent/onboarding
+GET /.well-known/agent.json
+POST /api/mcp  (initialize → tools/list → tools/call)
+```
+
+Para o Harness, use `POST /api/harness/run` com `engineId: "local-llm"`, `layer`, `prompt` e `protocol` (`simpletool-wire` ou `compact-json`). O fluxo produz trajetória, pacote compacto, hash VUC e auditoria em `audit_logs/mcp_tool_routes.jsonl`. Para inferência local direta, use `POST /api/local-llm/infer`; não declare Qwen nativo ativo sem confirmar `installed: true` e `ready: true` em `/api/local-llm/status`.
+
+### Comandos rápidos
+
+| Perfil | Comando | Objetivo |
+| --- | --- | --- |
+| Usuário | `npm run onboard:user` | Verificar runtime e iniciar a UI |
+| DevOps | `npm run onboard:devops` | Verificar build, binários e Qwen local |
+| Agente | `npm run onboard:agent` | Verificar rotas MCP, onboarding e Harness |
+
 ## Perfil MOBILE_LITE — Android/Termux/Proot de baixa infraestrutura
 
 O perfil Lite validado para o Parametrix usa uma única instância sem `--watch`, Node **24.12.0** Linux ARM64 e heap limitado a 384 MB. O diagnóstico somente leitura está em [`scripts/onboard_anticagada.sh`](scripts/onboard_anticagada.sh); ele não instala dependências, não troca o Node e não encerra processos.

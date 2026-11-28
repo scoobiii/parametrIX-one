@@ -81,17 +81,33 @@ export function resolveLocalQwenPaths(
 
   const coderCandidate = path.resolve(rootDir, QWEN_CODER_GGUF_REL_PATH);
   const instructCandidate = path.resolve(rootDir, QWEN_CORE_GGUF_REL_PATH);
+  const adaptiveCandidates = ['7b', '3b', '1.5b'].map((tier) =>
+    path.resolve(rootDir, 'models', 'qwen', `qwen2.5-${tier}-instruct-q4_k_m.gguf`)
+  );
+  let manifestCandidate: string | null = null;
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.resolve(rootDir, 'models', 'qwen', 'manifest.json'), 'utf8')) as { ggufFile?: string };
+    if (manifest.ggufFile) manifestCandidate = path.resolve(rootDir, manifest.ggufFile);
+  } catch {
+    manifestCandidate = null;
+  }
   const coderReady = fs.existsSync(coderCandidate) && fs.statSync(coderCandidate).size > 100_000_000;
   const instructReady =
     fs.existsSync(instructCandidate) && fs.statSync(instructCandidate).size > 100_000_000;
+  const manifestReady = Boolean(manifestCandidate && fs.existsSync(manifestCandidate) && fs.statSync(manifestCandidate).size > 100_000_000);
+  const adaptiveCandidate = adaptiveCandidates.find((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).size > 100_000_000) ?? null;
 
   const orderedCandidates =
     preferredVariant === 'qwen2.5-0.5b-instruct-q4'
       ? [
+          manifestReady ? manifestCandidate : null,
+          adaptiveCandidate,
           instructReady ? instructCandidate : null,
           coderReady ? coderCandidate : null,
         ]
       : [
+          manifestReady ? manifestCandidate : null,
+          adaptiveCandidate,
           coderReady ? coderCandidate : null,
           instructReady ? instructCandidate : null,
         ];
@@ -172,7 +188,15 @@ export function getLocalQwenStatus(rootDir = process.cwd()): LocalQwenRuntimeSta
     installed: Boolean(binaryPath && modelPath),
     coderInstalled: Boolean(coderModelPath),
     instructInstalled: Boolean(instructModelPath),
-    modelId: coderModelPath ? 'qwen2.5-coder-0.5b-instruct-q4' : QWEN_CORE_MODEL_ID,
+    modelId: (() => {
+      try {
+        const manifest = JSON.parse(fs.readFileSync(path.resolve(rootDir, 'models', 'qwen', 'manifest.json'), 'utf8')) as { modelId?: string };
+        return manifest.modelId ?? (coderModelPath ? 'qwen2.5-coder-0.5b-instruct-q4' : QWEN_CORE_MODEL_ID);
+      } catch {
+        const adaptiveModel = modelPath?.match(/qwen2\.5-(7b|3b|1\.5b)-instruct/);
+        return adaptiveModel ? `qwen2.5-${adaptiveModel[1]}-instruct-q4` : coderModelPath ? 'qwen2.5-coder-0.5b-instruct-q4' : QWEN_CORE_MODEL_ID;
+      }
+    })(),
     binaryPath: binaryPath ? path.relative(rootDir, binaryPath) : null,
     modelPath: modelPath ? path.relative(rootDir, modelPath) : null,
     modelSizeBytes,
@@ -212,7 +236,18 @@ export async function runLocalQwenInference(params: {
   }
 
   const syncInfo = syncQwenProjectRagDataset(docs, params.cadSummary, rootDir);
-  const threads = String(Math.max(1, Math.min(4, os.cpus().length)));
+  let executionThreads = Math.max(1, Math.min(16, os.cpus().length));
+  let acceleratorKind = 'cpu';
+  try {
+    const runtimeProfile = JSON.parse(
+      fs.readFileSync(path.resolve(rootDir, 'models', 'qwen', 'runtime-profile.json'), 'utf8')
+    ) as { execution?: { executionThreads?: number; acceleratorKind?: string } };
+    executionThreads = runtimeProfile.execution?.executionThreads ?? executionThreads;
+    acceleratorKind = runtimeProfile.execution?.acceleratorKind ?? acceleratorKind;
+  } catch {
+    // A manually installed runtime remains valid and uses CPU threads by default.
+  }
+  const threads = String(Math.max(1, Math.min(16, Number(process.env.PARAMETRIX_LLM_THREADS) || executionThreads)));
   const maxTokens = String(Math.max(48, Math.min(320, params.maxTokens ?? 180)));
 
   const args = [
@@ -235,6 +270,10 @@ export async function runLocalQwenInference(params: {
     '-r',
     '<|im_end|>',
   ];
+  const gpuLayers = process.env.PARAMETRIX_LLM_GPU_LAYERS
+    ?? (acceleratorKind === 'gpu' ? '99' : null);
+  if (gpuLayers) args.push('-ngl', gpuLayers);
+  if (process.env.PARAMETRIX_LLM_FLASH_ATTN === '1' || acceleratorKind === 'gpu') args.push('-fa');
 
   const { stdout } = await execFileAsync(binaryPath, args, {
     cwd: rootDir,
