@@ -1,0 +1,125 @@
+name: Mandatory CI Gate (Onboard + 100% Coverage + CAD Audit + Build + VUC Proof)
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+# Read-only by default. Grant write permissions only to workflows that need them.
+permissions:
+  contents: read
+
+# Avoid duplicate CI consumption for repeated pushes to the same PR/ref.
+concurrency:
+  group: parametrix-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci-gate:
+    name: ci-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24.12.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Environment contract (bounded diagnostics)
+        run: npm run diagnose:env -- --ci
+
+      - name: Classify test doubles and real integrations
+        run: npm run classify:tests
+
+      - name: Verify Node >= 24.12.0 and Environment Contracts
+        run: |
+          node --version
+          node -e "const [maj,min]=process.versions.node.split('.').map(Number); if (maj < 24 || (maj === 24 && min < 12)) { console.error('Node.js >=24.12.0 is required'); process.exit(1); }"
+          grep -q "data/parametrix.db" .gitignore
+
+      - name: TypeScript Strict Check (lint)
+        run: npm run lint
+
+      - name: Unit & Kernel Tests (100% V8 Coverage Enforced)
+        run: npm test -- --run --coverage --coverage.thresholds.lines=100 --coverage.thresholds.functions=100 --coverage.thresholds.branches=100 --coverage.thresholds.statements=100
+
+      - name: CAD / IPT / STEP / LLM Briefing Audit Suite (26/26)
+        run: npm run audit:cad
+
+      - name: Production Bundle Build
+        run: npm run build
+
+      - name: Generate Formal VUC Proof (SHA-256 + Ed25519)
+        run: npm run vuc:proof
+
+      - name: Upload Coverage Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitest-coverage-100
+          path: coverage/
+
+      - name: Upload Formal VUC Proof Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vuc-formal-proof
+          path: proof/vuc-latest.json
+
+  k6-contract:
+    name: MCP / REST / WebSocket k6 Contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: ci-gate
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24.12.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Start Parametrix backend
+        env:
+          PORT: 3000
+          MCP_MAX_INFLIGHT: 4
+        run: |
+          nohup npm run dev > /tmp/parametrix-k6.log 2>&1 &
+          for attempt in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:3000/api/claw/status >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:3000/api/claw/status >/dev/null
+
+      - name: Run k6 contract and Node WebSocket stress
+        env:
+          PARAMETRIX_URL: http://127.0.0.1:3000
+          REQUIRE_K6: '1'
+          K6_SMOKE: '1'
+        run: npm run test:k6
+
+      - name: Upload k6 backend log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-parametrix-backend-log
+          path: /tmp/parametrix-k6.log

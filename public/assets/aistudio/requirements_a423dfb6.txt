@@ -1,0 +1,7 @@
+torch>=2.2.0
+transformers>=4.40.0
+accelerate>=0.28.0
+outlines>=0.0.40
+pydantic>=2.6.0
+playwright>=1.42.0
+jsonschema>=4.21.0

@@ -1,0 +1,7 @@
+{
+  "deliverableId": "DELIV-CAD-EXPORTS-002",
+  "title": "CAD Export Formats & Tolerances",
+  "supportedFormats": ["STEP", "STL", "DXF", "3DM", "IFC", "IPT"],
+  "layerTolerancesActive": true,
+  "defaultUnit": "mm"
+}

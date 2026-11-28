@@ -1,0 +1,20 @@
+ENTREGÁVEL DO CLIENTE: Rotor da turbina de potência de 1 MW movida a etanol hidratado (arquitetura aeroderivada UGEE1000BR da Aero Concepts).
+ARQUITETURA OBRIGATÓRIA: Peça Única (Blisk Monolítico) via gravação a pó metálico (LPBF / DMLS). PROIBIDO encaixe fir-tree.
+NORMA OBRIGATÓRIA: Aeroespacial AS9100 | Tolerância GD&T: ISO 2768-f | Material: Titânio.
+REGRAS ESTRITAS:
+1. Construir 100% via primitivas NURBS nativas do Parametrix CAD Studio + fusão booleana monolítica `cad.boolean_fuse_blisk`.
+2. PROIBIDO carregar presets prontos ou bibliotecas externas (allowPresets=false) e PROIBIDO invocar `cad.apply_magic_pen_firtree`.
+3. Fase exclusiva: CAD_ONLY (sem malha CAE ou trajetória CAM nesta etapa).
+4. Restrições aditivas LPBF validadas no SCOOBIII/VUC: ângulo de overhang auto-suportável >= 45.0°, bordo de fuga >= 0.4 mm e concordância contínua G1/G2 na raiz >= 1.0 mm (Kt = 1.00).
+
+ESPECIFICAÇÕES DE PROJETO:
+- architecture: "Peça Única (Blisk)"
+- manufacturing_process: "LPBF"
+- dim_hub_radius_mm: 65.0
+- dim_tip_radius_mm: 160.0
+- axial_length_mm: 55.0
+- blade_count: 32
+- twist_angle_deg: 34.5
+- fillet_radius_mm: 3.5
+- trailing_edge_min_mm: 0.8
+- overhang_min_deg: 48.0

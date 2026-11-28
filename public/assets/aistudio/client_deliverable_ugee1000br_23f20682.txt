@@ -1,0 +1,15 @@
+ENTREGÁVEL DO CLIENTE: Rotor da turbina de potência de 1 MW movida a etanol hidratado (arquitetura aeroderivada UGEE1000BR da Aero Concepts).
+NORMA OBRIGATÓRIA: Aeroespacial AS9100 | Tolerância GD&T: ISO 2768-f | Material: Titânio.
+REGRAS ESTRITAS:
+1. Construir 100% via primitivas NURBS nativas do Parametrix CAD Studio.
+2. PROIBIDO carregar presets prontos ou bibliotecas externas (allowPresets=false).
+3. Fase exclusiva: CAD_ONLY (sem malha CAE ou trajetória CAM nesta etapa).
+
+ESPECIFICAÇÕES DE PROJETO:
+- dim_hub_radius_mm: 65.0
+- dim_tip_radius_mm: 160.0
+- axial_length_mm: 55.0
+- blade_count: 32
+- twist_angle_deg: 34.5
+- slot_width_mm: 6.5
+- slot_depth_mm: 8.0

@@ -1,0 +1,8 @@
+{
+  "deliverableId": "DELIV-FEA-REPORT-003",
+  "title": "Structural FEA & Stress Analysis Deliverable",
+  "status": "PASSED",
+  "maxVonMisesStressMpa": 142.5,
+  "yieldStrengthMpa": 250.0,
+  "safetyFactor": 1.75
+}

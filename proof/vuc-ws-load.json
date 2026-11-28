@@ -1,0 +1,31 @@
+{
+  "summary": {
+    "concurrentWsClients": 12,
+    "allSawSync": true,
+    "wsHandshakeP50Ms": 23.59,
+    "wsHandshakeP95Ms": 26.09,
+    "wsPongP50Ms": 3.88,
+    "wsPongP95Ms": 11.6,
+    "bidirectionalMcpRelayMs": 67.43,
+    "bidirectionalMcpRelayVucId": "VUC-ED25519-0CFE57EDC85A6595"
+  },
+  "certificate": {
+    "vuc_id": "VUC-ED25519-2A597D2EEA919601",
+    "domain": "WEBSOCKET_K6_SOAK_VUC",
+    "status": "PASS",
+    "hash_input": "239B5636710F5C50BFD98779B524671D3D056A638D03224DFF48D84BFFB1AE21",
+    "hash_output": "2B43DBCA0FA53035974924E253F0F7110671CE09E62341AD28ABFF5BE2610E81",
+    "hash_processo": "2A597D2EEA91960128DA41362193C004A0808C56D3B4CB64243AD0A0012657E1",
+    "commit": "local-working-tree",
+    "runner": "local-sandbox",
+    "node_version": "v22.23.4",
+    "duracao_ms": 154,
+    "timestamp": "2026-11-25T19:52:15.076Z",
+    "assinatura_ed25519": "xfv30e5YHAKzHOCao-xY0OpJLdloeOsqHBNzfDHo9u3PJJq6dogLaxPuV14QHf9GeULY222riwVD-Dxru2c1Bg",
+    "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAqD3X5ZsrW+w0R+hBBep6crZseevfK1YaG+ZxIgVMQoo=\n-----END PUBLIC KEY-----\n"
+  },
+  "verify": {
+    "valid": true,
+    "reason": "Assinatura Ed25519 e hashes SHA-256 verificados."
+  }
+}

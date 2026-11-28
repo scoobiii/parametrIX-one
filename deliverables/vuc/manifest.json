@@ -1,0 +1,14 @@
+{
+  "deliverableId": "DELIV-VUC-ED25519-001",
+  "title": "Formal Verification & Cryptographic Proof VUC",
+  "version": "1.0.0",
+  "status": "VERIFIED",
+  "algorithm": "Ed25519",
+  "publicProof": "proof/vuc-latest.json",
+  "publicKey": "proof/vuc-ed25519-public.pem",
+  "componentsValidated": [
+    "scoobiiiVuc.ts",
+    "vucHash.ts",
+    "server.ts"
+  ]
+}
