@@ -217,6 +217,55 @@ artefatos, limitações e histórico de commits — está em
 - **Backend (`server.ts`, porta `3000`)**: Express + WebSocket (`/ws`) + Vite middleware, `node:sqlite` (`ParametrixSqliteStore`), `occt-import-js` (OpenCASCADE WASM), `cfb` + `zlib` (OLE2 `.ipt`), `@google/genai` + hub multi-agente (`/api/agent/multi-chat`), telemetria OS (`/api/system/resources`), despacho remoto (`/api/remote-machine/dispatch`), ledger VUC (`/api/vuc/verify`), Onboarding & MCP JSON-RPC (`/llms.txt`, `/api/agent/onboarding`, `/api/cad/llm-briefing`, `/api/mcp`), rotas estáticas `/gitpage` e `/docs`.
 - **Banco & Autenticação**: Modo proprietário local SQLite + login offline (`Google`, `Microsoft`, `Oracle`, `Zoho`, `Apple`, e-mail genérico) e integração opcional Firebase Authentication / Cloud Firestore com isolamento por `uid`.
 
+## Onboarding por perfil
+
+O projeto oferece três caminhos de entrada. Todos começam com `npm ci`, usam Node `24.12.0` (veja `.nvmrc`) e podem ser verificados sem alterar o código com `npm run onboard`.
+
+### Usuário
+
+Para usar a aplicação localmente, execute:
+
+```bash
+npm ci
+npm run onboard:user
+npm run dev
+```
+
+Abra `http://localhost:3000`. O painel **Motor & Chaves** permite escolher o Harness local e, opcionalmente, provedores externos. O caminho padrão não exige API key; os comandos determinísticos do SimpleTool são selados com VUC.
+
+### DevOps
+
+O runtime nativo local do Qwen usa `llama.cpp` ARM64/x64 e o modelo `Qwen2.5-0.5B-Instruct-GGUF` em quantização `Q4_K_M`. Para instalar e verificar o runtime:
+
+```bash
+npm run llm:install-qwen
+npm run onboard:devops
+npm run llm:status
+```
+
+O instalador grava o binário em `models/llama-bin/` e os pesos em `models/qwen/`; os pesos GGUF e os binários são ignorados pelo Git. O endpoint de status é `GET /api/local-llm/status`, a inferência nativa é `POST /api/local-llm/infer` e o Harness encaminha automaticamente para `llama.cpp` quando `ready: true`. Para produção, use `docker compose up --build`; os volumes `parametrix_data`, `parametrix_proof` e `parametrix_models` preservam o estado.
+
+### Agente
+
+Agentes devem descobrir a capacidade antes de executar ferramentas:
+
+```text
+GET /llms.txt
+GET /api/agent/onboarding
+GET /.well-known/agent.json
+POST /api/mcp  (initialize → tools/list → tools/call)
+```
+
+Para o Harness, use `POST /api/harness/run` com `engineId: "local-llm"`, `layer`, `prompt` e `protocol` (`simpletool-wire` ou `compact-json`). O fluxo produz trajetória, pacote compacto, hash VUC e auditoria em `audit_logs/mcp_tool_routes.jsonl`. Para inferência local direta, use `POST /api/local-llm/infer`; não declare Qwen nativo ativo sem confirmar `installed: true` e `ready: true` em `/api/local-llm/status`.
+
+### Comandos rápidos
+
+| Perfil | Comando | Objetivo |
+| --- | --- | --- |
+| Usuário | `npm run onboard:user` | Verificar runtime e iniciar a UI |
+| DevOps | `npm run onboard:devops` | Verificar build, binários e Qwen local |
+| Agente | `npm run onboard:agent` | Verificar rotas MCP, onboarding e Harness |
+
 ## Perfil MOBILE_LITE — Android/Termux/Proot de baixa infraestrutura
 
 O perfil Lite validado para o Parametrix usa uma única instância sem `--watch`, Node **24.12.0** Linux ARM64 e heap limitado a 384 MB. O diagnóstico somente leitura está em [`scripts/onboard_anticagada.sh`](scripts/onboard_anticagada.sh); ele não instala dependências, não troca o Node e não encerra processos.

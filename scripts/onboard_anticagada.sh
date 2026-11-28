@@ -6,6 +6,15 @@
 PASSED=0
 FAILED=0
 TOTAL=0
+AUDIENCE="${1:-all}"
+
+case "$AUDIENCE" in
+  all|user|devops|agent) ;;
+  *)
+    echo "Uso: $0 [all|user|devops|agent]" >&2
+    exit 2
+    ;;
+esac
 
 section() {
   echo
@@ -35,6 +44,7 @@ hash -r 2>/dev/null || true
 section "ONBOARD PARAMETRIX — AMBIENTE ANTES DE EXECUTAR"
 echo "Data: $(date)"
 echo "Diretório: $(pwd)"
+echo "Perfil: $AUDIENCE"
 echo "Este script é somente leitura. Ele não corrige Node nem instala dependências."
 
 section "RUNTIME LINUX"
@@ -56,9 +66,46 @@ teste "server.ts não vazio" "[ -s server.ts ]"
 teste "vite.config.ts existe" "[ -f vite.config.ts ]"
 teste ".npmrc usa legacy-peer-deps" "grep -q '^legacy-peer-deps=true' .npmrc 2>/dev/null"
 
+section "QWEN NATIVO LOCAL — LLAMA.CPP + GGUF"
+QWEN_BIN="./models/llama-bin/llama-completion"
+[ -x "$QWEN_BIN" ] || QWEN_BIN="./models/llama-bin/llama-cli"
+QWEN_MODEL="./models/qwen/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+teste "Binário llama.cpp Qwen existe" "[ -x \"$QWEN_BIN\" ]"
+teste "Pesos Qwen2.5 0.5B Instruct GGUF existem" "[ -s \"$QWEN_MODEL\" ] && [ \$(wc -c < \"$QWEN_MODEL\") -gt 100000000 ]"
+if [ -x "$QWEN_BIN" ] && [ -s "$QWEN_MODEL" ]; then
+  info "Qwen nativo detectado: $QWEN_BIN + $QWEN_MODEL"
+  info "Status HTTP: GET /api/local-llm/status"
+  info "Inferência HTTP: POST /api/local-llm/infer"
+else
+  info "Qwen nativo ausente; instale com: npm run llm:install-qwen"
+fi
+
 section "RECURSOS DO DISPOSITIVO"
 teste "Disco com mais de 1 GB livre" "[ \$(df -Pm . | awk 'NR==2 {print \$4}') -gt 1024 ]"
 teste "RAM disponível acima de 500 MB" "[ \$(free -m | awk '/^Mem:/ {print \$7}') -gt 500 ]"
+
+section "ROTAS POR PERFIL"
+case "$AUDIENCE" in
+  user)
+    echo "Usuário: npm run dev → http://localhost:3000"
+    echo "Usuário: selecione o Harness em Motor & Chaves."
+    ;;
+  devops)
+    echo "DevOps: npm run llm:install-qwen → npm run llm:status"
+    echo "DevOps: npm run lint && npm test && npm run build"
+    echo "DevOps: docker compose up --build"
+    ;;
+  agent)
+    echo "Agente: GET /llms.txt → GET /api/agent/onboarding → POST /api/mcp"
+    echo "Agente: POST /api/harness/run com engineId=local-llm"
+    echo "Agente: confirme installed=true e ready=true antes de declarar Qwen nativo."
+    ;;
+  all)
+    echo "Usuário: npm run dev → http://localhost:3000"
+    echo "DevOps: npm run llm:install-qwen → npm run llm:status → npm run build"
+    echo "Agente: GET /llms.txt → GET /api/agent/onboarding → POST /api/mcp"
+    ;;
+esac
 
 section "RESULTADO DO ONBOARD"
 echo "PASS: $PASSED / $TOTAL"
@@ -88,16 +135,20 @@ if [ -f src/kernel/llmBootstrap.ts ] && grep -q "local-llm" src/kernel/llmBootst
 else
   info "Bootstrap local não encontrado."
 fi
-if grep -q "localhost.*11434\|/api/generate" server.ts src/components/AgentVoiceCommandBar.tsx 2>/dev/null; then
-  info "Ponte Ollama/llama.cpp presente: inferência local é suportada por endpoint localhost."
+if grep -q "localhost.*11434\|/api/generate\|local-llm/infer" server.ts src/components/AgentVoiceCommandBar.tsx 2>/dev/null; then
+  info "Ponte local presente: Ollama/endpoint localhost e/ou llama.cpp nativo são suportados."
 else
-  info "Ponte Ollama/llama.cpp não encontrada."
+  info "Ponte local Ollama/llama.cpp não encontrada."
+fi
+if [ -x "./models/llama-bin/llama-completion" ] || [ -x "./models/llama-bin/llama-cli" ]; then
+  echo "PASS LLM LOCAL: binário llama.cpp Qwen disponível no projeto"
+  echo "INFO LLM LOCAL: confirme inferência com npm run llm:status e POST /api/local-llm/infer"
 fi
 if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 1 http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
   echo "PASS LLM LOCAL: runtime Ollama respondeu em localhost:11434"
-else
+elif [ ! -x "./models/llama-bin/llama-completion" ] && [ ! -x "./models/llama-bin/llama-cli" ]; then
   echo "INFO LLM LOCAL: nenhum runtime Ollama respondeu em localhost:11434"
-  echo "INFO LLM LOCAL: o seletor está pronto, mas não há prova de inferência offline neste boot"
+  echo "INFO LLM LOCAL: instale o Qwen nativo com npm run llm:install-qwen"
 fi
 
 if [ "$FAILED" -gt 0 ]; then
