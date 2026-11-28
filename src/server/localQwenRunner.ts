@@ -81,6 +81,9 @@ export function resolveLocalQwenPaths(
 
   const coderCandidate = path.resolve(rootDir, QWEN_CODER_GGUF_REL_PATH);
   const instructCandidate = path.resolve(rootDir, QWEN_CORE_GGUF_REL_PATH);
+  const adaptiveCandidates = ['7b', '3b', '1.5b'].map((tier) =>
+    path.resolve(rootDir, 'models', 'qwen', `qwen2.5-${tier}-instruct-q4_k_m.gguf`)
+  );
   let manifestCandidate: string | null = null;
   try {
     const manifest = JSON.parse(fs.readFileSync(path.resolve(rootDir, 'models', 'qwen', 'manifest.json'), 'utf8')) as { ggufFile?: string };
@@ -92,16 +95,19 @@ export function resolveLocalQwenPaths(
   const instructReady =
     fs.existsSync(instructCandidate) && fs.statSync(instructCandidate).size > 100_000_000;
   const manifestReady = Boolean(manifestCandidate && fs.existsSync(manifestCandidate) && fs.statSync(manifestCandidate).size > 100_000_000);
+  const adaptiveCandidate = adaptiveCandidates.find((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).size > 100_000_000) ?? null;
 
   const orderedCandidates =
     preferredVariant === 'qwen2.5-0.5b-instruct-q4'
       ? [
           manifestReady ? manifestCandidate : null,
+          adaptiveCandidate,
           instructReady ? instructCandidate : null,
           coderReady ? coderCandidate : null,
         ]
       : [
           manifestReady ? manifestCandidate : null,
+          adaptiveCandidate,
           coderReady ? coderCandidate : null,
           instructReady ? instructCandidate : null,
         ];
@@ -187,7 +193,8 @@ export function getLocalQwenStatus(rootDir = process.cwd()): LocalQwenRuntimeSta
         const manifest = JSON.parse(fs.readFileSync(path.resolve(rootDir, 'models', 'qwen', 'manifest.json'), 'utf8')) as { modelId?: string };
         return manifest.modelId ?? (coderModelPath ? 'qwen2.5-coder-0.5b-instruct-q4' : QWEN_CORE_MODEL_ID);
       } catch {
-        return coderModelPath ? 'qwen2.5-coder-0.5b-instruct-q4' : QWEN_CORE_MODEL_ID;
+        const adaptiveModel = modelPath?.match(/qwen2\.5-(7b|3b|1\.5b)-instruct/);
+        return adaptiveModel ? `qwen2.5-${adaptiveModel[1]}-instruct-q4` : coderModelPath ? 'qwen2.5-coder-0.5b-instruct-q4' : QWEN_CORE_MODEL_ID;
       }
     })(),
     binaryPath: binaryPath ? path.relative(rootDir, binaryPath) : null,
