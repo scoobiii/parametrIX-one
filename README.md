@@ -235,15 +235,28 @@ Abra `http://localhost:3000`. O painel **Motor & Chaves** permite escolher o Har
 
 ### DevOps
 
-O runtime nativo local do Qwen usa `llama.cpp` ARM64/x64 e o modelo `Qwen2.5-0.5B-Instruct-GGUF` em quantização `Q4_K_M`. Para instalar e verificar o runtime:
+O pacote npm identifica automaticamente `linux-arm64`, `linux-x64`, `darwin-arm64`, `darwin-x64`, `win32-arm64` e `win32-x64`. Desktop x64 e VM x64 usam o mesmo perfil `x64`; a diferença de virtualização é reportada, mas não exige um caminho de dependência separado. O runtime nativo local do Qwen usa `llama.cpp` ARM64/x64 e o modelo `Qwen2.5-0.5B-Instruct-GGUF` em quantização `Q4_K_M`.
+
+Para usar o instalador a partir do checkout ou do pacote npm:
 
 ```bash
-npm run llm:install-qwen
+npm run env:profile
+npm run setup
+npm run setup:qwen
 npm run onboard:devops
 npm run llm:status
 ```
 
-O instalador grava o binário em `models/llama-bin/` e os pesos em `models/qwen/`; os pesos GGUF e os binários são ignorados pelo Git. O endpoint de status é `GET /api/local-llm/status`, a inferência nativa é `POST /api/local-llm/infer` e o Harness encaminha automaticamente para `llama.cpp` quando `ready: true`. Para produção, use `docker compose up --build`; os volumes `parametrix_data`, `parametrix_proof` e `parametrix_models` preservam o estado.
+O mesmo fluxo via pacote publicado é:
+
+```bash
+npm install -g @scoobiii/parametrix
+parametrix profile
+parametrix setup --qwen --root /caminho/do/projeto
+parametrix onboard devops
+```
+
+O instalador usa `npm ci` quando encontra `package-lock.json`, grava o binário em `models/llama-bin/` e os pesos em `models/qwen/`; os pesos GGUF e os binários são ignorados pelo Git. O Qwen nativo é instalado automaticamente apenas em Linux ARM64/x64, onde o `llama.cpp` distribuído pelo projeto é compatível. Em macOS/Windows ARM64/x64, o perfil é reconhecido e o pacote orienta o uso de um endpoint OpenAI-compatible local, sem baixar um binário Linux incompatível. O endpoint de status é `GET /api/local-llm/status`, a inferência nativa é `POST /api/local-llm/infer` e o Harness encaminha automaticamente para `llama.cpp` quando `ready: true`. Para produção, use `docker compose up --build`; os volumes `parametrix_data`, `parametrix_proof` e `parametrix_models` preservam o estado.
 
 ### Agente
 

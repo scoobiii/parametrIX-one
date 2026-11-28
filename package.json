@@ -18,6 +18,9 @@
     "ci": "npm run lint && npm run test:coverage && npm run audit:cad && npm run build && npm run vuc:proof",
     "dev:vite": "vite --host 0.0.0.0 --port 5173",
     "dev:all": "tsx server.ts",
+    "env:profile": "node scripts/runtime-profile.mjs",
+    "setup": "node scripts/parametrix-setup.mjs setup",
+    "setup:qwen": "node scripts/parametrix-setup.mjs setup --qwen",
     "onboard": "bash scripts/onboard_anticagada.sh",
     "onboard:user": "bash scripts/onboard_anticagada.sh user",
     "onboard:devops": "bash scripts/onboard_anticagada.sh devops",
@@ -77,6 +80,10 @@
   },
   "description": "Parametric CAD/CAE/CAM runtime, MCP adapters and VUC-verifiable agent integrations.",
   "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.12.0",
+    "npm": ">=10"
+  },
   "publishConfig": {
     "access": "public"
   },
@@ -85,6 +92,10 @@
     "packages",
     "plugins",
     "scripts/diagnose-environment.mjs",
+    "scripts/runtime-profile.mjs",
+    "scripts/parametrix-setup.mjs",
+    "scripts/install_qwen_local.sh",
+    "scripts/onboard_anticagada.sh",
     "scripts/classify-tests.mjs",
     "scripts/hermes/parametrix_mcp_stdio.py",
     "README.md",

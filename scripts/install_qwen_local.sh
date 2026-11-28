@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_DIR="${PARAMETRIX_ROOT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+ROOT_DIR="$(cd "$ROOT_DIR" && pwd)"
 LLAMA_TAG="${LLAMA_TAG:-b12608}"
 BIN_DIR="$ROOT_DIR/models/llama-bin"
 MODEL_DIR="$ROOT_DIR/models/qwen"
