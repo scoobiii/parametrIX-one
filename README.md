@@ -256,7 +256,9 @@ parametrix setup --qwen --root /caminho/do/projeto
 parametrix onboard devops
 ```
 
-O instalador usa `npm ci` quando encontra `package-lock.json`, grava o binário em `models/llama-bin/` e os pesos em `models/qwen/`; os pesos GGUF e os binários são ignorados pelo Git. O Qwen nativo é instalado automaticamente apenas em Linux ARM64/x64, onde o `llama.cpp` distribuído pelo projeto é compatível. Em macOS/Windows ARM64/x64, o perfil é reconhecido e o pacote orienta o uso de um endpoint OpenAI-compatible local, sem baixar um binário Linux incompatível. O endpoint de status é `GET /api/local-llm/status`, a inferência nativa é `POST /api/local-llm/infer` e o Harness encaminha automaticamente para `llama.cpp` quando `ready: true`. Para produção, use `docker compose up --build`; os volumes `parametrix_data`, `parametrix_proof` e `parametrix_models` preservam o estado.
+O instalador usa `npm ci` quando encontra `package-lock.json`, grava o binário em `models/llama-bin/` e os pesos em `models/qwen/`; os pesos GGUF e os binários são ignorados pelo Git. A seleção Qwen é automática: 7B em máquinas com pelo menos 32 GB de RAM ou com pelo menos 16 GB e acelerador, 3B com pelo menos 8 GB, 1.5B com pelo menos 6 GB e 0.5B como fallback. Use `PARAMETRIX_QWEN_TIER=0.5b|1.5b|3b|7b` para fixar uma escolha. O perfil detecta GPU, NPU, TPU, HVM2 declarado por `PARAMETRIX_HVM2=1` e CPU multithread, nessa ordem; o runner aplica offload GPU quando suportado e limita threads automaticamente para evitar saturação.
+
+O Qwen nativo é instalado automaticamente apenas em Linux ARM64/x64, onde o `llama.cpp` distribuído pelo projeto é compatível. Em macOS/Windows ARM64/x64, o perfil é reconhecido e o pacote orienta o uso de um endpoint OpenAI-compatible local, sem baixar um binário Linux incompatível. O endpoint de status é `GET /api/local-llm/status`, a inferência nativa é `POST /api/local-llm/infer` e o Harness encaminha automaticamente para `llama.cpp` quando `ready: true`. Para produção, use `docker compose up --build`; os volumes `parametrix_data`, `parametrix_proof` e `parametrix_models` preservam o estado.
 
 ### Agente
 

@@ -83,6 +83,18 @@ section "RECURSOS DO DISPOSITIVO"
 teste "Disco com mais de 1 GB livre" "[ \$(df -Pm . | awk 'NR==2 {print \$4}') -gt 1024 ]"
 teste "RAM disponível acima de 500 MB" "[ \$(free -m | awk '/^Mem:/ {print \$7}') -gt 500 ]"
 
+section "ACELERAÇÃO AUTOMÁTICA QWEN"
+if [ -f scripts/runtime-profile.mjs ] && command -v node >/dev/null 2>&1; then
+  RUNTIME_PROFILE="$(node scripts/runtime-profile.mjs 2>/dev/null || true)"
+  QWEN_TIER="$(printf '%s' "$RUNTIME_PROFILE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).execution.qwenModelTier)}catch{console.log("0.5b")}})')"
+  ACCELERATOR="$(printf '%s' "$RUNTIME_PROFILE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).execution.acceleratorKind)}catch{console.log("cpu")}})')"
+  BACKEND="$(printf '%s' "$RUNTIME_PROFILE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).execution.parallelBackend)}catch{console.log("cpu-threads")}})')"
+  info "Acelerador selecionado: $ACCELERATOR; backend paralelo: $BACKEND; Qwen recomendado: $QWEN_TIER"
+  info "Ordem de preferência: GPU → NPU/TPU → HVM2 declarado → CPU multithread; fallback seguro em 0.5B."
+else
+  info "Perfil de hardware indisponível; usar CPU multithread e Qwen 0.5B como fallback."
+fi
+
 section "ROTAS POR PERFIL"
 case "$AUDIENCE" in
   user)
