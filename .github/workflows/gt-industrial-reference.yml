@@ -22,7 +22,7 @@ permissions:
 jobs:
   reference-gate:
     runs-on: ubuntu-22.04
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -30,10 +30,12 @@ jobs:
         run: |
           sudo add-apt-repository -y universe
           sudo apt-get update
-          sudo apt-get install -y freecad gmsh
+          sudo apt-get install -y freecad gmsh calculix-ccx
           gmsh --version
-          dpkg-query -W freecad
+          dpkg-query -W freecad calculix-ccx
           command -v FreeCADCmd || command -v freecadcmd || command -v freecad
+          command -v ccx
+          ccx -v
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -76,8 +78,7 @@ jobs:
           python -m pytest tests/gas_turbine --cov=tools.gas_turbine.contract --cov-branch --cov-report=term-missing --cov-fail-under=100
 
       - name: Cross-check a synthetic UNVERIFIED fixture with VUC
-        env:
-          PYTHONPATH: .ci/vuc
+        working-directory: .ci/vuc
         run: |
           python - <<'PY'
           import hashlib
