@@ -7,17 +7,13 @@ on:
       - 'tools/gt_reference/**'
       - 'tests/test_gt_evidence_contract.py'
       - '.github/workflows/gt-industrial-reference.yml'
-  push:
-    branches: [main, 'feat/gt-industrial-1-10mw-reference']
-    paths:
-      - 'projects/gt-industrial-1-10mw/**'
-      - 'tools/gt_reference/**'
-      - 'tests/test_gt_evidence_contract.py'
-      - '.github/workflows/gt-industrial-reference.yml'
-  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: gt-industrial-reference-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   reference-gate:
