@@ -1,6 +1,8 @@
 # CAE — análise e correlação
 
-**Cadeia sugerida:** OpenMDAO/pyCycle (ciclo e matching), Gmsh (malha), SU2/OpenFOAM (CFD), solver FEA/rotor-dinâmica qualificado pelo responsável técnico.
+**Cadeia sugerida:** OpenMDAO/pyCycle (ciclo e matching), Gmsh (malha), CalculiX (FEA estrutural de referência), SU2/OpenFOAM (CFD), solver rotor-dinâmica qualificado pelo responsável técnico.
+
+CalculiX é instalado no CI como solver estrutural open source para smoke/benchmark. Isso não o qualifica automaticamente para fluência, vida de seção quente, contato complexo ou análise de rotor; cada uso requer modelo constitutivo, propriedades dependentes de temperatura, correlação e revisão apropriados.
 
 Domínios mínimos:
 - termodinâmica 0D/1D: compressor, combustor, turbina, perdas, cooling/bleed, mapas e condições off-design;
