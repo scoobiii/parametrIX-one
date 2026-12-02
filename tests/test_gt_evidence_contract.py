@@ -34,6 +34,8 @@ def test_artifact_id_must_be_nonempty_string():
     item = valid_evidence()
     item["artifact_id"] = "  "
     assert "artifact_id must be a non-empty string" in validate_evidence(item)
+    item["artifact_id"] = 17
+    assert "artifact_id must be a non-empty string" in validate_evidence(item)
 
 
 def test_discipline_and_status_enums_are_enforced():
@@ -78,6 +80,8 @@ def test_limitations_must_be_nonempty_strings():
     assert "limitations must be a list" in validate_evidence(item)
     item["limitations"] = ["ok", ""]
     assert "limitations entries must be non-empty strings" in validate_evidence(item)
+    item["limitations"] = [9]
+    assert "limitations entries must be non-empty strings" in validate_evidence(item)
 
 
 def test_pass_requires_independent_review():
@@ -87,6 +91,8 @@ def test_pass_requires_independent_review():
     assert "PASS requires independent_review=true" in validate_evidence(item)
     item["independent_review"] = "yes"
     assert "independent_review must be boolean" in validate_evidence(item)
+    item["independent_review"] = True
+    assert validate_evidence(item) == []
 
 
 def test_fail_and_unverified_can_be_pending_independent_review():
