@@ -1,74 +1,53 @@
-"""Fail-closed evidence envelope validator for GT-IND-1-10MW.
-
-This validates evidence metadata only. It does not validate physics, certify hardware,
-or authorize manufacturing or testing.
-"""
+"""GT evidence contract aligned with the independent VUC gas-turbine schema."""
 from re import fullmatch
-from urllib.parse import urlparse
 
+REQUIRED = {
+    "schema_version", "artifact_id", "discipline", "source", "toolchain",
+    "inputs_sha256", "result_sha256", "status", "limitations",
+}
 STATUSES = {"PASS", "FAIL", "UNVERIFIED"}
-DISCIPLINES = {"requirements", "cycle", "cad", "cae", "cam", "materials", "safety", "test"}
-HASH_PATTERN = r"[0-9a-f]{64}"
+DISCIPLINES = {"CAD", "CAE", "CAM", "TEST", "MATERIALS", "INSTRUMENTATION", "CYCLE", "SAFETY", "REQUIREMENTS"}
 
 
-def validate_evidence(document):
-    """Return a list of contract violations; an empty list means metadata is well-formed."""
-    if not isinstance(document, dict):
-        return ["evidence must be a JSON object"]
+def validate_evidence(record):
+    """Return contract errors. Empty errors mean metadata-valid, never certified."""
+    if not isinstance(record, dict):
+        return ["record must be an object"]
+
+    missing = sorted(REQUIRED - record.keys())
+    if missing:
+        return ["missing:" + key for key in missing]
 
     errors = []
-    required = {
-        "schema_version", "artifact_id", "discipline", "status",
-        "input_sha256", "output_sha256", "source_uri", "toolchain",
-        "limitations", "independent_review",
-    }
-    if not required.issubset(document):
-        errors.append("required fields are missing")
-
-    if document.get("schema_version") != "1.0":
+    if record["schema_version"] != "1.0":
         errors.append("schema_version must be 1.0")
-
-    artifact_id = document.get("artifact_id")
-    if not isinstance(artifact_id, str) or not artifact_id.strip():
+    if not isinstance(record["artifact_id"], str) or not record["artifact_id"].strip():
         errors.append("artifact_id must be a non-empty string")
-
-    if document.get("discipline") not in DISCIPLINES:
+    if record["discipline"] not in DISCIPLINES:
         errors.append("discipline is not supported")
-
-    status = document.get("status")
-    if status not in STATUSES:
+    if record["status"] not in STATUSES:
         errors.append("status must be PASS, FAIL, or UNVERIFIED")
 
-    for field in ("input_sha256", "output_sha256"):
-        value = document.get(field)
-        if not isinstance(value, str) or fullmatch(HASH_PATTERN, value) is None:
-            errors.append(field + " must be a lowercase SHA-256 hex digest")
+    for key in ("inputs_sha256", "result_sha256"):
+        value = record[key]
+        if not isinstance(value, str) or fullmatch(r"[0-9a-f]{64}", value) is None:
+            errors.append(key + " must be a lowercase SHA-256 hex digest")
 
-    source_uri = document.get("source_uri")
-    if not isinstance(source_uri, str):
-        errors.append("source_uri must be a string")
-    else:
-        parsed = urlparse(source_uri)
-        if parsed.scheme != "https" or not parsed.netloc:
-            errors.append("source_uri must be an absolute HTTPS URI")
+    source = record["source"]
+    if not isinstance(source, dict) or not isinstance(source.get("uri"), str) or not source.get("uri").strip():
+        errors.append("source.uri is required")
 
-    toolchain = document.get("toolchain")
-    if not isinstance(toolchain, dict):
-        errors.append("toolchain must be an object")
-    elif any(not isinstance(toolchain.get(key), str) or not toolchain.get(key).strip()
-             for key in ("name", "version")):
-        errors.append("toolchain name and version must be non-empty strings")
+    toolchain = record["toolchain"]
+    if (not isinstance(toolchain, dict)
+            or not isinstance(toolchain.get("name"), str) or not toolchain.get("name").strip()
+            or not isinstance(toolchain.get("version"), str) or not toolchain.get("version").strip()):
+        errors.append("toolchain.name and toolchain.version are required")
 
-    limitations = document.get("limitations")
-    if not isinstance(limitations, list):
-        errors.append("limitations must be a list")
-    elif any(not isinstance(item, str) or not item.strip() for item in limitations):
-        errors.append("limitations entries must be non-empty strings")
+    limitations = record["limitations"]
+    if not isinstance(limitations, list) or not limitations:
+        errors.append("limitations must be a non-empty list")
 
-    independent_review = document.get("independent_review")
-    if not isinstance(independent_review, bool):
-        errors.append("independent_review must be boolean")
-    elif status == "PASS" and not independent_review:
+    if record["status"] == "PASS" and record.get("independent_review") is not True:
         errors.append("PASS requires independent_review=true")
 
     return errors
