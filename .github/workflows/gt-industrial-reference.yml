@@ -1,0 +1,114 @@
+name: GT industrial reference — toolchain, VUC and 100% coverage
+
+on:
+  pull_request:
+    paths:
+      - 'projects/gt-industrial-1-10mw/**'
+      - 'tools/gt_reference/**'
+      - 'tests/test_gt_evidence_contract.py'
+      - '.github/workflows/gt-industrial-reference.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gt-industrial-reference-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  toolchain:
+    name: Install and verify engineering binaries
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system CAD, meshing and FEA binaries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y freecad gmsh calculix-ccx
+          dpkg-query -W freecad gmsh calculix-ccx
+          command -v freecad
+          gmsh --version
+          command -v ccx
+          ccx -v
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install and verify cycle, CAD and mesh libraries
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install cadquery openmdao om-pycycle turbo-design meshio
+          python - <<'PY'
+          import cadquery, meshio, openmdao, pycycle, turbodesign, pyturbo
+          print("CadQuery", cadquery.__version__)
+          print("meshio", meshio.__version__)
+          print("OpenMDAO", openmdao.__version__)
+          print("pyCycle/turbo-design/pyturbo imports: PASS")
+          PY
+
+  vuc-coverage:
+    name: VUC contract integration and 100% line/branch coverage
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install coverage runner
+        run: python -m pip install pytest pytest-cov
+
+      - name: Checkout pinned VUC verifier
+        uses: actions/checkout@v4
+        with:
+          repository: scoobiii/vuc
+          ref: b4c60526a4d229f419974bfd3ed23c9c1fbaca26
+          path: .ci/vuc
+
+      - name: Validate reference manifests
+        run: |
+          python -m json.tool projects/gt-industrial-1-10mw/spec/reference-envelope.json >/dev/null
+          python -m json.tool projects/gt-industrial-1-10mw/architecture/system-breakdown.json >/dev/null
+          python -m json.tool projects/gt-industrial-1-10mw/norms/registry.json >/dev/null
+          python -m json.tool projects/gt-industrial-1-10mw/verification/test-matrix.json >/dev/null
+
+      - name: Local evidence contract — 100% line and branch coverage
+        run: |
+          pytest -q tests/test_gt_evidence_contract.py --cov=tools.gt_reference.contract --cov-branch --cov-report=term-missing --cov-fail-under=100
+
+      - name: Independent VUC contract suite — 100% line and branch coverage
+        working-directory: .ci/vuc
+        run: |
+          python -m pytest tests/gas_turbine --cov=tools.gas_turbine.contract --cov-branch --cov-report=term-missing --cov-fail-under=100
+
+      - name: Cross-check a synthetic UNVERIFIED fixture with VUC
+        working-directory: .ci/vuc
+        run: |
+          python - <<'PY'
+          import hashlib
+          from tools.gas_turbine.contract import validate_record
+          payload = b"synthetic fixture only; no physical turbine evidence"
+          digest = hashlib.sha256(payload).hexdigest()
+          record = {
+              "schema_version": "1.0",
+              "artifact_id": "GT-CI-SYNTHETIC-001",
+              "discipline": "CAE",
+              "source": {"uri": "https://example.org/synthetic-ci-fixture"},
+              "toolchain": {"name": "ci-contract-fixture", "version": "1"},
+              "inputs_sha256": digest,
+              "result_sha256": digest,
+              "status": "UNVERIFIED",
+              "limitations": ["synthetic CI fixture; not a simulation, test, or certification"]
+          }
+          errors = validate_record(record)
+          if errors:
+              raise SystemExit("\n".join(errors))
+          print("VUC cross-check: UNVERIFIED fixture accepted; no PASS claimed")
+          PY

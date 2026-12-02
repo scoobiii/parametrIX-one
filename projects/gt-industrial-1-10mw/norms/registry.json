@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "notice": "Applicability register only. Not a substitute for licensed standards, legal review, or conformity assessment.",
+  "references": [
+    {"id":"ISO-3977-1:1997","topic":"procurement definitions","role":"baseline terminology","status":"published_confirmed_2023","url":"https://www.iso.org/standard/23816.html"},
+    {"id":"ISO-3977-2:2023","topic":"reference conditions and ratings","role":"rating basis","status":"published","url":"https://www.iso.org/standard/80055.html"},
+    {"id":"ISO-3977-3:2004","topic":"design requirements","role":"procurement/design review","status":"published_confirm_status_to_recheck","url":"https://www.iso.org/ics/27.040/x/"},
+    {"id":"ISO-3977-4:2002","topic":"fuels and environment","role":"fuel/site/environment interface","status":"published_status_to_recheck","url":"https://www.iso.org/ics/27.040/x/"},
+    {"id":"ISO-3977-9:2024","topic":"reliability, availability and maintainability","role":"RAM and lifecycle data","status":"published","url":"https://www.iso.org/standard/82198.html"},
+    {"id":"ISO-21789:2022","topic":"gas turbine application safety","role":"prime mover, fuel, controls, auxiliaries and package safety","status":"published","url":"https://www.iso.org/standard/74201.html"},
+    {"id":"ISO-2314:2009","topic":"acceptance tests","role":"thermal performance acceptance test basis","status":"published_under_revision_FDIS_2314","url":"https://www.iso.org/standard/42989.html"},
+    {"id":"ASME-PTC-22:2023","topic":"gas turbine performance tests","role":"corrected power, heat rate, exhaust flow/energy/temperature and uncertainty","status":"published","url":"https://www.asme.org/codes-standards/find-codes-standards/gas-turbines"},
+    {"id":"ISO-20816-4:2018","topic":"vibration","role":"conditional applicability only for land-based gas turbines >3 MW with fluid-film bearings and within stated speed scope","status":"published_confirmed_2023","url":"https://www.iso.org/standard/74450.html"},
+    {"id":"ISO-19859:2016","topic":"power generation requirements","role":"plant-level requirements review","status":"published_status_to_recheck","url":"https://www.iso.org/ics/27.040/x/"},
+    {"id":"ISO-19860:2005","topic":"data acquisition and trend monitoring","role":"monitoring architecture review","status":"published_status_to_recheck","url":"https://www.iso.org/ics/27.040/x/"},
+    {"id":"ISO-21905:2020","topic":"gas turbine exhaust systems","role":"exhaust and heat-recovery system review","status":"published_status_to_recheck","url":"https://www.iso.org/ics/27.040/x/"},
+    {"id":"IEC-60034-series","topic":"rotating electrical machines","role":"generator and electrical interfaces; select applicable parts/edition","status":"applicability_review_required","url":"https://webstore.iec.ch/"},
+    {"id":"Brazil-NRs","topic":"Brazilian occupational and machinery safety regulations","role":"site-specific legal applicability review (NR-10, NR-12, NR-13, NR-20 and others as applicable)","status":"legal_review_required","url":"https://www.gov.br/trabalho-e-emprego/pt-br"}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "system_id": "GT-IND-1-10MW",
+  "top_level": [
+    {"id":"AIR-001","name":"Air intake and filtration","subsystems":["filter_house","silencer","inlet_duct","anti_icing_if_required"]},
+    {"id":"CMP-001","name":"Axial or centrifugal compressor","subsystems":["rotor","stator","casing","variable_geometry_if_required","bleed_and_seals"]},
+    {"id":"COM-001","name":"Combustion system","subsystems":["fuel_skid","valves","manifold","injectors","liner","ignition","flame_detection"]},
+    {"id":"TRB-001","name":"Gas turbine expander","subsystems":["rotor","stator","casing","cooling","seals","thermal_barriers"]},
+    {"id":"ROT-001","name":"Shaft train and bearings","subsystems":["shaft","coupling","gearbox_if_required","journal_or_rolling_bearings","thrust_bearing","lube_oil"]},
+    {"id":"GEN-001","name":"Driven equipment","subsystems":["generator_or_process_load","excitation_if_generator","protection_and_switchgear"]},
+    {"id":"EXH-001","name":"Exhaust and heat recovery","subsystems":["diffuser","duct","silencer","stack","hrsg_or_recuperator_if_required"]},
+    {"id":"CTL-001","name":"Control, instrumentation and protection","subsystems":["controller","sensors","overspeed_trip","vibration_monitoring","fire_and_gas","safety_shutdown"]},
+    {"id":"AUX-001","name":"Auxiliaries and package","subsystems":["starting_system","cooling","ventilation","enclosure","drainage","foundation","fire_protection"]},
+    {"id":"PLT-001","name":"Plant interfaces","subsystems":["gas_supply","electrical_grid","process_heat","water_and_drain","communications"]}
+  ],
+  "cross_cutting": ["FMEA","HAZID_HAZOP","functional_safety_lifecycle","maintainability","cybersecurity","environmental_permitting","configuration_management"],
+  "interfaces_require_controlled_documents": true
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "rule": "Each test must identify article, configuration, procedure revision, calibrated instruments, uncertainty, acceptance criteria, raw data, reviewer and evidence hash.",
+  "tests": [
+    {"id":"T-REQ-001","stage":"requirements","test":"power_and_rating_basis_review","evidence":"approved_requirements_baseline","gate":"G0"},
+    {"id":"T-CYC-001","stage":"cycle","test":"mass_energy_balance_and_off_design_sweep","evidence":"solver_deck_logs_residuals_and_hashes","gate":"G2"},
+    {"id":"T-CAD-001","stage":"cad","test":"geometry_units_topology_and_interface_check","evidence":"native_cad_step_and_validation_report","gate":"G3"},
+    {"id":"T-CAE-001","stage":"cae","test":"mesh_convergence_and_boundary_condition_review","evidence":"mesh_solver_version_residuals_and_sensitivity","gate":"G4"},
+    {"id":"T-CAE-002","stage":"cae","test":"thermal_stress_creep_fatigue_and_rotordynamics_review","evidence":"model_validation_and_allowables_traceability","gate":"G4"},
+    {"id":"T-CAM-001","stage":"cam","test":"postprocessor_simulation_and_collision_check","evidence":"machine_controller_postprocessor_and_simulation_log","gate":"G5"},
+    {"id":"T-MAT-001","stage":"manufacturing","test":"material_lot_heat_treatment_coating_and_nde_traceability","evidence":"material_certificates_process_records_and_nde","gate":"G6"},
+    {"id":"T-SAF-001","stage":"safety","test":"hazid_hazop_fmea_and_protection_review","evidence":"signed_risk_register_and_safety_requirements","gate":"G7"},
+    {"id":"T-COMB-001","stage":"component_test","test":"combustor_ignition_stability_dynamics_and_emissions","evidence":"approved_rig_procedure_calibration_raw_data","gate":"G8"},
+    {"id":"T-ROTOR-001","stage":"component_test","test":"rotor_balance_modal_and_qualified_overspeed_campaign","evidence":"approved_facility_procedure_raw_data_and_post_test_inspection","gate":"G8"},
+    {"id":"T-PERF-001","stage":"package_test","test":"corrected_power_heat_rate_exhaust_energy_and_uncertainty","evidence":"acceptance_test_report_and_calibration_records","gate":"G9"},
+    {"id":"T-ENV-001","stage":"package_test","test":"emissions_noise_vibration_and_transient_tests","evidence":"independent_measurement_reports","gate":"G9"},
+    {"id":"T-RAM-001","stage":"reliability","test":"endurance_starts_trips_and_maintainability_assessment","evidence":"operating_log_failure_reports_and_ram_analysis","gate":"G9"},
+    {"id":"T-VUC-001","stage":"verification","test":"evidence_provenance_hash_signature_and_independent_review","evidence":"vuc_signed_envelope","gate":"G10"}
+  ]
+}

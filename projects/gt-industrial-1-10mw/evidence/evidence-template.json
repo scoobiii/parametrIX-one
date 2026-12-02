@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "REPLACE_WITH_UNIQUE_ARTIFACT_ID",
+  "discipline": "CAE",
+  "source": {"uri": "https://REPLACE_WITH_PRIMARY_SOURCE"},
+  "toolchain": {"name": "REPLACE_WITH_SOLVER", "version": "REPLACE_WITH_VERSION"},
+  "inputs_sha256": "REPLACE_WITH_64_LOWERCASE_HEX",
+  "result_sha256": "REPLACE_WITH_64_LOWERCASE_HEX",
+  "status": "UNVERIFIED",
+  "limitations": ["List assumptions, missing correlations, and applicability limits"],
+  "independent_review": false
+}
