@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "project_id": "GT-IND-1-10MW",
+  "title": "Industrial natural-gas gas turbine reference",
+  "application": "stationary_industrial_power_generation",
+  "cycle": "open_brayton_simple_cycle_baseline",
+  "fuel": "pipeline_natural_gas",
+  "rated_power_class_mw": {
+    "minimum": 1.0,
+    "maximum": 10.0,
+    "rating_basis": "UNSPECIFIED_PER_VARIANT",
+    "net_or_gross": "UNSPECIFIED_PER_VARIANT"
+  },
+  "reference_conditions": {
+    "standard": "ISO 3977-2:2023",
+    "site_conditions": "REQUIRED_PER_VARIANT",
+    "inlet_pressure_kpa": null,
+    "inlet_temperature_c": null,
+    "relative_humidity_percent": null
+  },
+  "fuel_specification": {
+    "composition": null,
+    "lower_heating_value": null,
+    "wobbe_index": null,
+    "supply_pressure": null
+  },
+  "design_inputs": {
+    "compressor_pressure_ratio": null,
+    "mass_flow_kg_s": null,
+    "shaft_speed_rpm": null,
+    "turbine_inlet_temperature_c": null,
+    "design_life_hours": null,
+    "starts_per_year": null,
+    "overspeed_requirement": null,
+    "emissions_limits": null,
+    "noise_limits": null
+  },
+  "architecture_options": {
+    "recuperator": "OPEN_DECISION",
+    "inlet_cooling": "OPEN_DECISION",
+    "steam_or_water_injection": "OPEN_DECISION",
+    "cogeneration": "OPEN_DECISION",
+    "gearbox": "OPEN_DECISION",
+    "generator": "OPEN_DECISION"
+  },
+  "maturity": "REFERENCE_ARCHITECTURE",
+  "verification_status": "UNVERIFIED",
+  "manufacturing_release": false,
+  "physical_test_authorization": false,
+  "limitations": [
+    "No manufacturer-specific maps or dimensions supplied",
+    "No hot-section design or qualified material allowables supplied",
+    "No physical test data supplied",
+    "Power class does not define net electrical output"
+  ]
+}
