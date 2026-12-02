@@ -1,4 +1,4 @@
-name: GT industrial reference — toolchain, contract and 100% coverage
+name: GT industrial reference — toolchain, VUC and 100% coverage
 
 on:
   pull_request:
@@ -21,7 +21,7 @@ permissions:
 jobs:
   reference-gate:
     runs-on: ubuntu-22.04
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
@@ -32,6 +32,7 @@ jobs:
           sudo apt-get install -y freecad gmsh
           gmsh --version
           dpkg-query -W freecad
+          command -v FreeCADCmd || command -v freecadcmd || command -v freecad
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -41,23 +42,21 @@ jobs:
       - name: Install Python engineering toolchain
         run: |
           python -m pip install --upgrade pip
-          python -m pip install cadquery openmdao om-pycycle meshio pytest pytest-cov
+          python -m pip install cadquery openmdao om-pycycle turbo-design meshio pytest pytest-cov
           python - <<'PY'
-          import cadquery
-          import meshio
-          import openmdao
-          import pycycle
-          print("cadquery", cadquery.__version__)
+          import cadquery, meshio, openmdao, pycycle, turbodesign, pyturbo
+          print("CadQuery", cadquery.__version__)
           print("meshio", meshio.__version__)
-          print("openmdao", openmdao.__version__)
-          print("pycycle import: OK")
+          print("OpenMDAO", openmdao.__version__)
+          print("pyCycle/turbo-design/pyturbo imports: PASS")
           PY
 
-      - name: Verify CAD and meshing executables
-        run: |
-          command -v gmsh
-          gmsh --version
-          command -v FreeCADCmd || command -v freecadcmd || command -v freecad
+      - name: Checkout pinned VUC verifier
+        uses: actions/checkout@v4
+        with:
+          repository: scoobiii/vuc
+          ref: b4c60526a4d229f419974bfd3ed23c9c1fbaca26
+          path: .ci/vuc
 
       - name: Validate reference manifests
         run: |
@@ -66,6 +65,37 @@ jobs:
           python -m json.tool projects/gt-industrial-1-10mw/norms/registry.json >/dev/null
           python -m json.tool projects/gt-industrial-1-10mw/verification/test-matrix.json >/dev/null
 
-      - name: VUC evidence contract tests — 100% line and branch coverage
+      - name: Local evidence contract — 100% line and branch coverage
         run: |
-          pytest -q tests/test_gt_evidence_contract.py             --cov=tools.gt_reference.contract             --cov-branch             --cov-report=term-missing             --cov-fail-under=100
+          pytest -q tests/test_gt_evidence_contract.py --cov=tools.gt_reference.contract --cov-branch --cov-report=term-missing --cov-fail-under=100
+
+      - name: Run independent VUC contract suite — 100% line and branch coverage
+        working-directory: .ci/vuc
+        run: |
+          python -m pytest tests/gas_turbine --cov=tools.gas_turbine.contract --cov-branch --cov-report=term-missing --cov-fail-under=100
+
+      - name: Cross-check a synthetic UNVERIFIED fixture with VUC
+        env:
+          PYTHONPATH: .ci/vuc
+        run: |
+          python - <<'PY'
+          import hashlib
+          from tools.gas_turbine.contract import validate_record
+          payload = b"synthetic fixture only; no physical turbine evidence"
+          digest = hashlib.sha256(payload).hexdigest()
+          record = {
+              "schema_version": "1.0",
+              "artifact_id": "GT-CI-SYNTHETIC-001",
+              "discipline": "CAE",
+              "source": {"uri": "https://example.org/synthetic-ci-fixture"},
+              "toolchain": {"name": "ci-contract-fixture", "version": "1"},
+              "inputs_sha256": digest,
+              "result_sha256": digest,
+              "status": "UNVERIFIED",
+              "limitations": ["synthetic CI fixture; not a simulation, test, or certification"]
+          }
+          errors = validate_record(record)
+          if errors:
+              raise SystemExit("\n".join(errors))
+          print("VUC cross-check: UNVERIFIED fixture accepted; no PASS claimed")
+          PY
