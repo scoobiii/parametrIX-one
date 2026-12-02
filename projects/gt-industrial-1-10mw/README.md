@@ -78,7 +78,7 @@ Ensaios de overspeed, combustão e conjunto exigem instalações, análise de ri
 
 ## Ferramentas e binários no CI
 
-O workflow de referência instala e verifica FreeCAD, Gmsh, CadQuery, OpenMDAO, pyCycle e meshio em runner Linux. Solvers pesados/compilados e pós-processadores específicos de máquina ficam em workflows/containers versionados próprios; sua ausência não pode ser mascarada como teste aprovado.
+O workflow de referência instala e verifica FreeCAD, Gmsh, CalculiX, CadQuery, OpenMDAO, pyCycle e meshio em runner Linux. Solvers pesados/compilados e pós-processadores específicos de máquina ficam em workflows/containers versionados próprios; sua ausência não pode ser mascarada como teste aprovado.
 
 ## Normas
 
