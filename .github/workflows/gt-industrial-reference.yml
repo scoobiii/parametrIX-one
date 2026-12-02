@@ -8,12 +8,13 @@ on:
       - 'tests/test_gt_evidence_contract.py'
       - '.github/workflows/gt-industrial-reference.yml'
   push:
-    branches: [main]
+    branches: [main, 'feat/gt-industrial-1-10mw-reference']
     paths:
       - 'projects/gt-industrial-1-10mw/**'
       - 'tools/gt_reference/**'
       - 'tests/test_gt_evidence_contract.py'
       - '.github/workflows/gt-industrial-reference.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
