@@ -20,6 +20,8 @@ A faixa 1–10 MW é uma **classe de referência**, não uma garantia de potênc
 
 Não misturar MW térmicos de entrada, MW mecânicos no eixo e MW elétricos líquidos.
 
+**Separação de projetos:** este é o caso de referência industrial a **gás natural**. Não substitui nem herda a maturidade do UGEE1000BR, que é um protótipo preliminar separado de rotor a etanol. Resultados CAD/CAE desse outro caso não são evidência para esta turbina.
+
 ## Estrutura
 
 | Diretório | Conteúdo |
